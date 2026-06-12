@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>测试 Gist 连接</title></head>
+<body>
+<h2>Gist 连接测试</h2>
+<button onclick="testRead()">1. 读取排行榜</button>
+<button onclick="testWrite()">2. 写入测试数据</button>
+<pre id="log" style="background:#f0f0f0;padding:10px;margin-top:20px;">点击按钮测试...</pre>
+
+<script>
+// ========== 在这里填你的配置 ==========
+const GITHUB_TOKEN = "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";     // 替换成你的
+const GIST_ID = "1c9d4fd9045a9ff46ed670283ba17d19";        // 替换成你的
+// =====================================
+
+async function testRead() {
+    const log = document.getElementById('log');
+    log.innerText = '读取中...';
+    try {
+        const url = `https://api.github.com/gists/${GIST_ID}`;
+        const res = await fetch(url, {
+            headers: { 'Authorization': `token ${GITHUB_TOKEN}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        const data = await res.json();
+        const content = data.files['scores.json']?.content || '文件不存在';
+        log.innerText = '✅ 读取成功！\n当前 scores.json 内容：\n' + content;
+    } catch(e) {
+        log.innerText = '❌ 读取失败：\n' + e.message;
+    }
+}
+
+async function testWrite() {
+    const log = document.getElementById('log');
+    log.innerText = '写入中...';
+    try {
+        const testData = [{ name: "测试玩家", score: 100, time: Date.now() }];
+        const content = JSON.stringify(testData, null, 2);
+        const url = `https://api.github.com/gists/${GIST_ID}`;
+        const res = await fetch(url, {
+            method: 'PATCH',
+            headers: {
+                'Authorization': `token ${GITHUB_TOKEN}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                files: { 'scores.json': { content: content } }
+            })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        log.innerText = '✅ 写入成功！\n点击"读取"查看最新内容';
+    } catch(e) {
+        log.innerText = '❌ 写入失败：\n' + e.message;
+    }
+}
+</script>
+</body>
+</html>
